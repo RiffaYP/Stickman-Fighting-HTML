@@ -128,12 +128,36 @@ No dependencies, no build tools, no transpilation.
 
 ```
 .
-├── index.html      # Main HTML structure, menus, HUD, touch controls
-├── style.css       # All styling (responsive, animations, themes)
-├── script.js       # Game engine (physics, AI, rendering, input, fighters)
-├── test.js         # Assert-based self-check for gameplay logic (node test.js)
-└── README.md       # This file
+├── index.html          # Main HTML structure, menus, HUD, touch controls
+├── main.js             # ES module entry point (boots the game)
+├── style.css           # All styling (responsive, animations, themes)
+├── test.js             # Assert-based self-check for gameplay logic (node test.js)
+├── game/
+│   ├── state.js        # Single shared mutable state object
+│   ├── physics.js      # Gravity, friction, limitPosition
+│   ├── audio.js        # Web Audio synth SFX
+│   └── game.js         # Engine: loop, round flow, combat, HUD
+├── fighters/
+│   ├── classes.js      # Character class stats (6 fighters)
+│   ├── stages.js       # Stage theme data (4 stages)
+│   └── fighter.js      # Player/enemy templates
+├── input/
+│   ├── keyboard.js     # Keyboard + double-tap dash + menu routing
+│   ├── gamepad.js      # Gamepad polling + menu nav
+│   ├── navigation.js   # Grid-aware focus navigation
+│   └── touch.js        # Mobile joystick + buttons
+├── ai/
+│   └── enemy.js        # CPU opponent state machine
+└── render/
+    ├── background.js   # Stage background + parallax
+    ├── fighter.js      # Procedural vector fighter drawing
+    ├── projectiles.js  # Projectile update + draw
+    ├── trail.js        # Weapon swing trail
+    ├── particles.js    # Particles + damage numbers
+    └── preview.js      # Character-select preview rendering
 ```
+
+> **ES Modules:** Must be served over HTTP (`npx serve .` or `python3 -m http.server`). Opening via `file://` will fail CORS on module imports — that's native browser behavior, not a bug.
 
 ---
 
