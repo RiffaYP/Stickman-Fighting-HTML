@@ -1,6 +1,6 @@
 # Neon Fighter - 2D Fighting Game
 
-A browser-based 2D fighting game built with vanilla HTML5 Canvas, CSS3, and JavaScript (ES6+). No frameworks, no build step — just open `index.html` and play.
+A browser-based 2D fighting game built with vanilla HTML5 Canvas, CSS3, and native ES Modules (JavaScript ES6+). No frameworks, no build step — serve via local HTTP and play.
 
 ![Game Preview](https://img.shields.io/badge/Play-Online-brightgreen) ![License](https://img.shields.io/badge/License-MIT-blue) ![Status](https://img.shields.io/badge/Status-Active-success)
 
@@ -17,7 +17,9 @@ A browser-based 2D fighting game built with vanilla HTML5 Canvas, CSS3, and Java
 - **Dash** — Double-tap a movement key for a quick burst
 - **Smart AI** — Adjustable difficulty (easier in 1P mode), reactive blocking, state-based behavior
 - **Multiple Input Methods** — Keyboard, Dual Gamepad (Gamepad API), Mobile Touch Controls
-- **Polished UI** — Smooth HP/EX bars, damage numbers, KO slow-mo, low-HP pulse warning
+- **Polished UI & Persistence** — Smooth HP/EX bars, damage numbers, KO slow-mo, low-HP pulse warning, plus saved settings and last selected characters/stage (`localStorage`)
+- **Synthesized Audio & BGM** — Web Audio API SFX and a 16-step synthwave BGM loop (togglable in Settings)
+- **Debug Hitbox Overlay** — Press `F1` to inspect hurtboxes, melee reach zones, and projectile hitboxes live
 - **Procedural Vector Fighters** — All fighters drawn at runtime with per-class weapon models (idle, run, jump, attack, hit, block, shoot)
 
 ---
@@ -36,6 +38,7 @@ A browser-based 2D fighting game built with vanilla HTML5 Canvas, CSS3, and Java
 | EX Skill (30 EX) | `K` |
 | Pause | `P` / `ESC` |
 | Restart | `R` |
+| Hitbox Debug | `F1` |
 
 ### Player 2 (Keyboard) — Local 2P Mode
 | Action | Key |
@@ -97,17 +100,22 @@ Each stage has unique parallax layers, ambient particles, and neon ground lines.
 ## 🚀 How to Run
 
 ```bash
-# Option 1: Direct (simplest)
-# Just open index.html in any modern browser
-
-# Option 2: Local server (recommended for Gamepad API)
+# Serve via local HTTP (required for ES Modules & Gamepad API)
 npx serve .
 # or
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-**Gamepad API requires HTTPS or localhost** — it won't work on `file://` protocol.
+**Note:** Native `<script type="module">` imports and the Gamepad API require HTTP/HTTPS (`localhost`) — opening `index.html` directly via `file://` will fail module CORS checks.
+
+### Running Tests
+
+```bash
+node test.js
+```
+
+`test.js` dynamically imports the live ES modules (`fighters/`, `game/`, `input/`) and runs assert-based checks.
 
 ---
 
@@ -116,7 +124,7 @@ python3 -m http.server 8000
 - **HTML5 Canvas** — 2D rendering
 - **CSS3** — Flexbox, Grid, animations, backdrop-filter, responsive design
 - **Vanilla JavaScript (ES6+)** — Game loop, physics, input, AI, procedural vector fighters
-- **Web Audio API** — Synthesized sound effects (slash, hit, block, jump, projectile, win)
+- **Web Audio API** — Synthesized sound effects (slash, hit, block, jump, projectile, win) + 16-step synthwave BGM loop
 - **Gamepad API** — Dual controller support
 - **Touch Events** — Mobile virtual controls
 
@@ -131,18 +139,18 @@ No dependencies, no build tools, no transpilation.
 ├── index.html          # Main HTML structure, menus, HUD, touch controls
 ├── main.js             # ES module entry point (boots the game)
 ├── style.css           # All styling (responsive, animations, themes)
-├── test.js             # Assert-based self-check for gameplay logic (node test.js)
+├── test.js             # Assert-based self-check linked to ES modules (node test.js)
 ├── game/
-│   ├── state.js        # Single shared mutable state object
-│   ├── physics.js      # Gravity, friction, limitPosition
-│   ├── audio.js        # Web Audio synth SFX
-│   └── game.js         # Engine: loop, round flow, combat, HUD
+│   ├── state.js        # Single shared mutable state + preference sanitization
+│   ├── physics.js      # Gravity, friction, combat rules & hitbox geometry
+│   ├── audio.js        # Web Audio synth SFX + 16-step BGM loop
+│   └── game.js         # Engine: loop, round flow, combat, HUD, localStorage prefs
 ├── fighters/
 │   ├── classes.js      # Character class stats (6 fighters)
 │   ├── stages.js       # Stage theme data (4 stages)
-│   └── fighter.js      # Player/enemy templates
+│   └── fighter.js      # Player/enemy templates & createFighter()
 ├── input/
-│   ├── keyboard.js     # Keyboard + double-tap dash + menu routing
+│   ├── keyboard.js     # Keyboard, double-tap dash, F1 debug toggle & menu routing
 │   ├── gamepad.js      # Gamepad polling + menu nav
 │   ├── navigation.js   # Grid-aware focus navigation
 │   └── touch.js        # Mobile joystick + buttons
@@ -154,10 +162,9 @@ No dependencies, no build tools, no transpilation.
     ├── projectiles.js  # Projectile update + draw
     ├── trail.js        # Weapon swing trail
     ├── particles.js    # Particles + damage numbers
+    ├── debug.js        # F1 hitbox/hurtbox debug overlay
     └── preview.js      # Character-select preview rendering
 ```
-
-> **ES Modules:** Must be served over HTTP (`npx serve .` or `python3 -m http.server`). Opening via `file://` will fail CORS on module imports — that's native browser behavior, not a bug.
 
 ---
 
@@ -205,9 +212,9 @@ MIT License — free to use, modify, distribute.
 ## 🙏 Credits
 
 - Fonts: **Orbitron** & **Inter** (Google Fonts)
-- Sound: Synthesized via Web Audio API (no external assets)
+- Sound: Synthesized SFX & BGM via Web Audio API (no external assets)
 - Fighters: Procedurally drawn as vectors at runtime (no image assets)
 
 ---
 
-**Play now:** Open `index.html` → Select Character → Select Stage → FIGHT! 🥊
+**Play now:** Serve locally (`npx serve .`) → Select Character → Select Stage → FIGHT! 🥊
