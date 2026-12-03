@@ -11,6 +11,7 @@ const assert = require("assert");
     } = await import("./game/physics.js");
     const { state, sanitizePrefs } = await import("./game/state.js");
     const { _moveFocus } = await import("./input/navigation.js");
+    const { BGM_STEPS } = await import("./game/audio.js");
 
     // 1. Character classes, stages & fighter factory integrity
     assert.strictEqual(Object.keys(CHARACTER_CLASSES).length, 6, "Must have 6 playable classes");
@@ -127,6 +128,12 @@ const assert = require("assert");
         sanitizePrefs(null, CHARACTER_CLASSES, STAGES),
         { playerClass: "striker", enemyClass: "striker", stage: "neon" }
     );
+
+    // 9. BGM pattern integrity
+    assert.strictEqual(BGM_STEPS.length, 16, "BGM loop must be 16 steps");
+    for (const step of BGM_STEPS) {
+        assert(step.bass > 0 && step.lead > 0, "BGM step frequencies must be positive");
+    }
 
     console.log("All gameplay logic checks passed!");
 })().catch(err => {

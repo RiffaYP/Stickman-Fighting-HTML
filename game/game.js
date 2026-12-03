@@ -7,7 +7,7 @@ import {
 } from "./physics.js";
 import {
     initAudio, playSound as synth, playCountdownSound as synthCountdown,
-    playCountdownFinalSound as synthCountdownFinal, setMasterGain
+    playCountdownFinalSound as synthCountdownFinal, setMasterGain, startBgm
 } from "./audio.js";
 import { CHARACTER_CLASSES, applyClassStats } from "../fighters/classes.js";
 import { STAGES } from "../fighters/stages.js";
@@ -98,6 +98,7 @@ export function initGame(gameCtx) {
     const btnCloseSettings = document.getElementById("btnCloseSettings");
     const settingVolume = document.getElementById("settingVolume");
     const settingMute = document.getElementById("settingMute");
+    const settingBgm = document.getElementById("settingBgm");
     const settingShake = document.getElementById("settingShake");
     const settingRoundTime = document.getElementById("settingRoundTime");
     const settingDifficulty = document.getElementById("settingDifficulty");
@@ -105,7 +106,7 @@ export function initGame(gameCtx) {
 
     // ---------- Settings ----------
     const SETTINGS_KEY = "neonFighter.settings";
-    const DEFAULT_SETTINGS = { volume: 0.8, muted: false, screenShake: true, roundTime: 99, difficulty: "easy" };
+    const DEFAULT_SETTINGS = { volume: 0.8, muted: false, bgm: true, screenShake: true, roundTime: 99, difficulty: "easy" };
     function loadSettings() {
         try {
             const raw = localStorage.getItem(SETTINGS_KEY);
@@ -1286,6 +1287,7 @@ export function initGame(gameCtx) {
     function syncSettingsUI() {
         settingVolume.value = Math.round(settings.volume * 100);
         settingMute.checked = settings.muted;
+        if (settingBgm) settingBgm.checked = settings.bgm !== false;
         settingShake.checked = settings.screenShake;
         settingRoundTime.value = String(settings.roundTime);
         settingDifficulty.value = settings.difficulty;
@@ -1455,6 +1457,12 @@ export function initGame(gameCtx) {
         settings.muted = settingMute.checked;
         applySettings();
     });
+    if (settingBgm) {
+        settingBgm.addEventListener("change", () => {
+            settings.bgm = settingBgm.checked;
+            applySettings();
+        });
+    }
     settingShake.addEventListener("change", () => {
         settings.screenShake = settingShake.checked;
     });
@@ -1477,6 +1485,7 @@ export function initGame(gameCtx) {
     syncSelectionHighlights();
     applySettings();
     syncSettingsUI();
+    startBgm(() => settings);
     restartGame();
     refreshNav();
     gameLoop();
