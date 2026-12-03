@@ -1,4 +1,4 @@
-// Shared physics tuning constants.
+// Shared physics & combat rule constants.
 export const groundHeight = 45;
 export const gravity = 0.95;
 export const fallGravity = 1.30 * gravity;
@@ -6,6 +6,25 @@ export const terminalVelocity = -16;
 export const airDrag = 0.97;
 export const groundMoveFriction = 0.86;
 export const groundStopFriction = 0.45;
+
+export const GUARD_CRUSH_FRAMES = 180;
+export const DASH_SPEED_MULT = 2.3;
+export const ROUNDS_TO_WIN = 2;
+
+export function isMatchWon(playerWins, enemyWins) {
+    return playerWins >= ROUNDS_TO_WIN || enemyWins >= ROUNDS_TO_WIN;
+}
+
+export function isGuardCrushed(blockHoldTime) {
+    return (blockHoldTime || 0) >= GUARD_CRUSH_FRAMES;
+}
+
+export function calcDashVelocity(keyOrDir, speed) {
+    const dir = typeof keyOrDir === "number"
+        ? keyOrDir
+        : (keyOrDir === "a" || keyOrDir === "arrowleft" ? -1 : 1);
+    return dir * speed * DASH_SPEED_MULT;
+}
 
 // Clamp a fighter horizontally inside the arena.
 export function limitPosition(character, arenaWidth) {
@@ -15,10 +34,10 @@ export function limitPosition(character, arenaWidth) {
     }
 }
 
-// Ground / air movement integration shared by hitstun and normal movement.
-// Calls the injected dust spawner when a landing occurs.
+// Ground / air movement integration. Calls opts.onLand(char) when landing.
 export function integrateMovement(char, opts) {
-    const { isGrounded, wasInAir } = char;
+    const isGrounded = char.y <= 0;
+    const wasInAir = char.y > 0;
     if (char.isBlocking) char.velocityX = 0;
 
     if (isGrounded) {

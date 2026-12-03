@@ -1,5 +1,7 @@
 // Keyboard input: keydown/keyup, double-tap dash, menu routing.
 // ctx = engine callbacks the handlers need.
+import { calcDashVelocity } from "../game/physics.js";
+
 export function bindKeyboard(state, settings, ctx) {
     const { player, enemy } = ctx.fighters;
 
@@ -48,7 +50,7 @@ export function bindKeyboard(state, settings, ctx) {
             const last = state.tapTracker.p1;
             if (last.key === key && (now - last.time) < 260 && player.y <= 0 && player.isHitstun <= 0 && !player.isBlocking) {
                 const dir = key === "a" ? -1 : 1;
-                player.velocityX = dir * player.speed * 2.3;
+                player.velocityX = calcDashVelocity(key, player.speed);
                 player.facing = dir;
                 ctx.playSound('jump');
                 ctx.spawnDust(player.x + player.width / 2, ctx.arenaHeight() - ctx.groundHeight);
@@ -61,7 +63,7 @@ export function bindKeyboard(state, settings, ctx) {
             const last = state.tapTracker.p2;
             if (last.key === k && (now - last.time) < 260 && enemy.y <= 0 && enemy.isHitstun <= 0 && !enemy.isBlocking) {
                 const dir = k === "arrowleft" ? -1 : 1;
-                enemy.velocityX = dir * enemy.speed * 2.3;
+                enemy.velocityX = calcDashVelocity(k, enemy.speed);
                 enemy.facing = dir;
                 ctx.playSound('jump');
                 ctx.spawnDust(enemy.x + enemy.width / 2, ctx.arenaHeight() - ctx.groundHeight);

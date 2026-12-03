@@ -1,5 +1,7 @@
 // CPU opponent state machine.
 // ctx = engine callbacks the AI needs.
+import { isGuardCrushed } from "../game/physics.js";
+
 export function updateEnemyAI(state, enemy, player, settings, ctx) {
     if (!state.gameRunning) return;
 
@@ -19,7 +21,7 @@ export function updateEnemyAI(state, enemy, player, settings, ctx) {
         enemy.blockingTimer--;
         enemy.isBlocking = true;
         enemy.blockHoldTime = (enemy.blockHoldTime || 0) + 1;
-        if (enemy.blockHoldTime >= 180) {
+        if (isGuardCrushed(enemy.blockHoldTime)) {
             enemy.blockingTimer = 0;
             ctx.triggerGuardCrush(enemy);
         }

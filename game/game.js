@@ -3,7 +3,7 @@
 import { state } from "./state.js";
 import {
     groundHeight, gravity, fallGravity, terminalVelocity, airDrag,
-    groundMoveFriction, groundStopFriction, limitPosition
+    limitPosition, integrateMovement, isMatchWon, isGuardCrushed
 } from "./physics.js";
 import {
     initAudio, playSound as synth, playCountdownSound as synthCountdown,
@@ -340,39 +340,10 @@ export function initGame(gameCtx) {
     }
 
     function applyMovementPhysics(char) {
-        const isGrounded = char.y <= 0;
-        const wasInAir = char.y > 0;
-
-        if (char.isBlocking) char.velocityX = 0;
-
-        if (isGrounded) {
-            char.velocityX *= char.isMoving ? groundMoveFriction : groundStopFriction;
-            if (!char.isMoving && Math.abs(char.velocityX) < 0.2) char.velocityX = 0;
-            if (char.landingRecovery > 0) char.landingRecovery--;
-        } else {
-            char.velocityX *= airDrag;
-        }
-
-        char.velocityX = Math.max(-char.speed, Math.min(char.speed, char.velocityX));
-        char.x += char.velocityX;
-        char.animTime += char.isMoving ? Math.abs(char.velocityX) * 0.045 : (char.isJuggling ? 0.02 : 0.035);
-        char.y += char.velocityY;
-
-        const currentGravity = char.velocityY < 0 ? fallGravity : gravity;
-        char.velocityY = Math.max(terminalVelocity, char.velocityY - currentGravity);
-
-        if (char.y <= 0) {
-            char.y = 0;
-            char.velocityY = 0;
-            if (wasInAir) {
-                char.isJumping = false;
-                char.isJuggling = false;
-                char.juggleCount = 0;
-                char.landingRecovery = 4;
-                spawnImpactDust(state, char.x + char.width / 2, state.arenaHeight - groundHeight, char.color);
-            }
-        }
-        limitPosition(char, state.arenaWidth);
+        integrateMovement(char, {
+            arenaWidth: state.arenaWidth,
+            onLand: (c) => spawnImpactDust(state, c.x + c.width / 2, state.arenaHeight - groundHeight, c.color)
+        });
     }
 
     function triggerGuardCrush(char) {
@@ -403,7 +374,7 @@ export function initGame(gameCtx) {
         if (state.keys["s"] && isGrounded) {
             player.isBlocking = true;
             player.blockHoldTime = (player.blockHoldTime || 0) + 1;
-            if (player.blockHoldTime >= 180) {
+            if (isGuardCrushed(player.blockHoldTime)) {
                 triggerGuardCrush(player);
             }
         } else {
@@ -466,7 +437,7 @@ export function initGame(gameCtx) {
         if (state.keys["arrowdown"] && isGrounded) {
             enemy.isBlocking = true;
             enemy.blockHoldTime = (enemy.blockHoldTime || 0) + 1;
-            if (enemy.blockHoldTime >= 180) {
+            if (isGuardCrushed(enemy.blockHoldTime)) {
                 triggerGuardCrush(enemy);
             }
         } else {
@@ -941,7 +912,7 @@ export function initGame(gameCtx) {
             ? (state.gameMode === "1P" ? "PLAYER" : "PLAYER 1")
             : (state.gameMode === "1P" ? "ENEMY" : "PLAYER 2");
 
-        if (state.playerRoundsWon >= 2 || state.enemyRoundsWon >= 2) {
+        if (isMatchWon(state.playerRoundsWon, state.enemyRoundsWon)) {
             const msg = `${winnerLabel} WINS MATCH!`;
             setStatus(msg, 0);
             showGameOver(msg);
