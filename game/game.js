@@ -1,6 +1,6 @@
 // Game engine entry. Ports the original script.js body into an init function.
 // All mutable globals live on `state`; cross-module calls go through `api`.
-import { state } from "./state.js";
+import { state, sanitizePrefs } from "./state.js";
 import {
     groundHeight, gravity, fallGravity, terminalVelocity, airDrag,
     limitPosition, integrateMovement, isMatchWon, isGuardCrushed
@@ -125,6 +125,37 @@ export function initGame(gameCtx) {
         setMasterGain(settings);
     }
 
+    // ---------- Last-selected character & stage (persisted) ----------
+    const PREFS_KEY = "neonFighter.prefs";
+    function loadPrefs() {
+        try {
+            const raw = localStorage.getItem(PREFS_KEY);
+            if (!raw) return;
+            const prefs = sanitizePrefs(JSON.parse(raw), CHARACTER_CLASSES, STAGES);
+            state.selectedPlayerClass = prefs.playerClass;
+            state.selectedEnemyClass = prefs.enemyClass;
+            state.selectedStage = prefs.stage;
+        } catch (e) { /* ponytail: storage unavailable or corrupt JSON — defaults hold */ }
+    }
+    function savePrefs() {
+        try {
+            localStorage.setItem(PREFS_KEY, JSON.stringify({
+                playerClass: state.selectedPlayerClass,
+                enemyClass: state.selectedEnemyClass,
+                stage: state.selectedStage
+            }));
+        } catch (e) { /* storage unavailable (private mode) */ }
+    }
+    function syncSelectionHighlights() {
+        const activeClass = state.selectingPlayer === 2 ? state.selectedEnemyClass : state.selectedPlayerClass;
+        document.querySelectorAll(".char-card").forEach(card => {
+            card.classList.toggle("selected", card.dataset.class === activeClass);
+        });
+        document.querySelectorAll(".stage-card").forEach(card => {
+            card.classList.toggle("selected", card.dataset.stage === state.selectedStage);
+        });
+    }
+
     // ---------- Audio (thin wrappers threading settings) ----------
     const playSound = (type) => synth(type, settings);
     const playCountdownSound = () => synthCountdown();
@@ -196,6 +227,7 @@ export function initGame(gameCtx) {
     }
     function showCharSelect() {
         charSelectMenu.classList.remove("hidden");
+        syncSelectionHighlights();
         initPreviews();
         startPreviews();
     }
@@ -1278,6 +1310,7 @@ export function initGame(gameCtx) {
     function selectChar(className) {
         if (state.selectingPlayer === 1) {
             state.selectedPlayerClass = className;
+            savePrefs();
             if (state.gameMode === "1P") {
                 hideCharSelect();
                 state.inMainMenu = false;
@@ -1288,10 +1321,12 @@ export function initGame(gameCtx) {
                 state.selectingPlayer = 2;
                 charSelectTitle.textContent = "PLAYER 2: SELECT CHARACTER";
                 charSelectSubtitle.textContent = "Pilih Kelas Pertarungan Player 2";
+                syncSelectionHighlights();
                 resetNavFocus(activeNavLayer());
             }
         } else if (state.selectingPlayer === 2) {
             state.selectedEnemyClass = className;
+            savePrefs();
             hideCharSelect();
             state.inMainMenu = false;
             initTouchControls();
@@ -1301,9 +1336,8 @@ export function initGame(gameCtx) {
     }
     function selectStage(stageName) {
         state.selectedStage = stageName;
-        document.querySelectorAll(".stage-card").forEach(card => {
-            card.classList.toggle("selected", card.dataset.stage === stageName);
-        });
+        savePrefs();
+        syncSelectionHighlights();
     }
 
     // ---------- Touch controls ----------
@@ -1439,6 +1473,8 @@ export function initGame(gameCtx) {
     });
 
     // ---------- Boot ----------
+    loadPrefs();
+    syncSelectionHighlights();
     applySettings();
     syncSettingsUI();
     restartGame();

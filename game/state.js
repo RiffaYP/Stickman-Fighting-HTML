@@ -63,3 +63,12 @@ export const state = {
     kbdFocusEl: null,
     statusBannerTimeout: null
 };
+
+export function sanitizePrefs(raw, validClasses, validStages) {
+    const out = { playerClass: "striker", enemyClass: "striker", stage: "neon" };
+    if (!raw || typeof raw !== "object") return out;
+    if (validClasses[raw.playerClass]) out.playerClass = raw.playerClass;
+    if (validClasses[raw.enemyClass]) out.enemyClass = raw.enemyClass;
+    if (validStages[raw.stage]) out.stage = raw.stage;
+    return out;
+}

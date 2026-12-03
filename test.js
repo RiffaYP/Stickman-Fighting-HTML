@@ -9,7 +9,7 @@ const assert = require("assert");
         gravity, fallGravity, terminalVelocity, GUARD_CRUSH_FRAMES,
         isMatchWon, isGuardCrushed, calcDashVelocity, limitPosition, integrateMovement
     } = await import("./game/physics.js");
-    const { state } = await import("./game/state.js");
+    const { state, sanitizePrefs } = await import("./game/state.js");
     const { _moveFocus } = await import("./input/navigation.js");
 
     // 1. Character classes, stages & fighter factory integrity
@@ -117,6 +117,16 @@ const assert = require("assert");
     assert.strictEqual(move("c2", "right"), "c2", "Right at edge stays put");
     assert.strictEqual(move("c0", "up"), "c0", "Up at top stays put");
     state.kbdFocusEl = null;
+
+    // 8. Persisted selection sanitization
+    assert.deepStrictEqual(
+        sanitizePrefs({ playerClass: "mage", enemyClass: "bogus", stage: "dojo" }, CHARACTER_CLASSES, STAGES),
+        { playerClass: "mage", enemyClass: "striker", stage: "dojo" }
+    );
+    assert.deepStrictEqual(
+        sanitizePrefs(null, CHARACTER_CLASSES, STAGES),
+        { playerClass: "striker", enemyClass: "striker", stage: "neon" }
+    );
 
     console.log("All gameplay logic checks passed!");
 })().catch(err => {
