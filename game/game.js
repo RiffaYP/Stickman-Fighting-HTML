@@ -26,6 +26,7 @@ import { drawFighter } from "../render/fighter.js";
 import { drawBackground } from "../render/background.js";
 import { updateProjectiles, drawProjectiles } from "../render/projectiles.js";
 import { updateSwordTrail, drawSwordTrail } from "../render/trail.js";
+import { drawDebugHitboxes } from "../render/debug.js";
 import { updateEnemyAI } from "../ai/enemy.js";
 
 export function initGame(gameCtx) {
@@ -1118,6 +1119,9 @@ export function initGame(gameCtx) {
             } else {
                 state.damageNumbers[i].draw(ctx);
             }
+        }
+        if (state.showHitboxes) {
+            drawDebugHitboxes(state, player, enemy, groundHeight);
         }
         ctx.restore();
     }

@@ -7,7 +7,8 @@ const assert = require("assert");
     const { createFighter } = await import("./fighters/fighter.js");
     const {
         gravity, fallGravity, terminalVelocity, GUARD_CRUSH_FRAMES,
-        isMatchWon, isGuardCrushed, calcDashVelocity, limitPosition, integrateMovement
+        isMatchWon, isGuardCrushed, calcDashVelocity, limitPosition, integrateMovement,
+        getHurtbox, getAttackRangeBox
     } = await import("./game/physics.js");
     const { state, sanitizePrefs } = await import("./game/state.js");
     const { _moveFocus } = await import("./input/navigation.js");
@@ -134,6 +135,13 @@ const assert = require("assert");
     for (const step of BGM_STEPS) {
         assert(step.bass > 0 && step.lead > 0, "BGM step frequencies must be positive");
     }
+
+    // 10. Hitbox & hurtbox geometry (F1 debug overlay)
+    const boxChar = { x: 100, y: 0, width: 70, height: 130, bladeLength: 45, facing: 1 };
+    assert.deepStrictEqual(getHurtbox(boxChar, 450, 45), { x: 100, y: 275, w: 70, h: 130 });
+    assert.deepStrictEqual(getAttackRangeBox(boxChar, 450, 45), { x: 135, y: 275, w: 115, h: 130 });
+    boxChar.facing = -1;
+    assert.deepStrictEqual(getAttackRangeBox(boxChar, 450, 45), { x: 20, y: 275, w: 115, h: 130 });
 
     console.log("All gameplay logic checks passed!");
 })().catch(err => {

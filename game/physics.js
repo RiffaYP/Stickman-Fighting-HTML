@@ -26,6 +26,19 @@ export function calcDashVelocity(keyOrDir, speed) {
     return dir * speed * DASH_SPEED_MULT;
 }
 
+export function getHurtbox(char, arenaHeight, gHeight = groundHeight) {
+    const bottom = (arenaHeight - gHeight) - char.y;
+    return { x: char.x, y: bottom - char.height, w: char.width, h: char.height };
+}
+
+export function getAttackRangeBox(char, arenaHeight, gHeight = groundHeight) {
+    const bottom = (arenaHeight - gHeight) - char.y;
+    const cx = char.x + char.width / 2;
+    const reach = (char.bladeLength || 45) + 70;
+    const x = char.facing === 1 ? cx : cx - reach;
+    return { x, y: bottom - char.height, w: reach, h: char.height };
+}
+
 // Clamp a fighter horizontally inside the arena.
 export function limitPosition(character, arenaWidth) {
     if (character.x < 0) character.x = 0;

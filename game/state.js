@@ -59,6 +59,9 @@ export const state = {
     previewCanvases: [],
     previewAnimRAF: null,
 
+    // Debug overlay
+    showHitboxes: false,
+
     // Menu focus
     kbdFocusEl: null,
     statusBannerTimeout: null

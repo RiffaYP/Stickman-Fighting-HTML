@@ -9,6 +9,12 @@ export function bindKeyboard(state, settings, ctx) {
         const key = event.key.toLowerCase();
         const code = event.code;
 
+        if (code === "F1" || key === "f1") {
+            event.preventDefault();
+            state.showHitboxes = !state.showHitboxes;
+            return;
+        }
+
         const navLayer = ctx.activeNavLayer();
         if (navLayer) {
             if (navLayer.el() === ctx.pauseMenu && key === "p") {
